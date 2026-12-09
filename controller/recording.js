@@ -392,6 +392,7 @@ export const handleEvaluateClassRecording = catchAsync(
         hifzGrade,
         makharijGrade,
         remarks,
+        ahkaamMissed,
       },
     } = req.body;
 
@@ -410,6 +411,7 @@ export const handleEvaluateClassRecording = catchAsync(
         hifzGrade,
         makharijGrade,
         remarks,
+        ahkaamMissed,
       },
       { returnDocument: "after" },
     );
@@ -513,38 +515,38 @@ export const handleEvaluateClassRecording = catchAsync(
                 color: #4b5563;
               "
                 >
-                   Here are the class details:
+                  Here are the class details:
                 </p>
 
                 <!-- Student Info -->
                 <table
-  width="100%"
-  cellpadding="0"
-  cellspacing="0"
-  border="0"
-  style="
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  style="
     background-color: #ffffff;
     border: 1px solid #e5e7eb;
     border-radius: 8px;
     overflow: hidden;
     margin-bottom: 22px;
   "
->
-  <tr>
-    <td
-      style="
+                >
+                  <tr>
+                    <td
+                      style="
         padding: 14px 16px;
         background-color: #f9fafb;
         border-bottom: 1px solid #e5e7eb;
         font-size: 13px;
         color: #6b7280;
       "
-    >
-      Student
-    </td>
+                    >
+                      Student
+                    </td>
 
-    <td
-      style="
+                    <td
+                      style="
         padding: 14px 16px;
         text-align: right;
         border-bottom: 1px solid #e5e7eb;
@@ -552,14 +554,14 @@ export const handleEvaluateClassRecording = catchAsync(
         font-weight: 600;
         color: #111827;
       "
-    >
-      ${formatName(recording.studentName)}
-    </td>
-  </tr>
+                    >
+                      ${formatName(recording.studentName)}
+                    </td>
+                  </tr>
 
-  <tr>
-    <td
-      style="
+                  <tr>
+                    <td
+                      style="
         padding: 14px 16px;
         background-color: #f9fafb;
         font-size: 13px;
@@ -567,12 +569,12 @@ export const handleEvaluateClassRecording = catchAsync(
         border-bottom: 1px solid #e5e7eb;
       
       "
-    >
-      Duration
-    </td>
+                    >
+                      Duration
+                    </td>
 
-    <td
-      style="
+                    <td
+                      style="
         padding: 14px 16px;
         text-align: right;
         font-size: 14px;
@@ -581,35 +583,35 @@ export const handleEvaluateClassRecording = catchAsync(
         border-bottom: 1px solid #e5e7eb;
       
       "
-    >
-      ${recording.duration} min
-    </td>
-  </tr>
-  <tr>
-    <td
-      style="
+                    >
+                      ${recording.duration} min
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      style="
         padding: 14px 16px;
         background-color: #f9fafb;
         font-size: 13px;
         color: #6b7280;
       "
-    >
-      Recorded on
-    </td>
+                    >
+                      Recorded on
+                    </td>
 
-    <td
-      style="
+                    <td
+                      style="
         padding: 14px 16px;
         text-align: right;
         font-size: 14px;
         font-weight: 600;
         color: #111827;
       "
-    >
-      ${format(recording.createdAt, "dd MMM, yyyy")}
-    </td>
-  </tr>
-</table>
+                    >
+                      ${format(recording.createdAt, "dd MMM, yyyy")}
+                    </td>
+                  </tr>
+                </table>
 
                 <!-- Evaluation -->
                 <h2
@@ -711,6 +713,31 @@ export const handleEvaluateClassRecording = catchAsync(
                       ${makharijMissed}
                     </td>
                   </tr>
+                  <tr>
+                    <td
+                      style="
+                    padding: 14px 16px;
+                    background-color: #f9fafb;
+                    border-bottom: 1px solid #e5e7eb;
+                    font-size: 13px;
+                    color: #6b7280;
+                  "
+                    >
+                      Missed Ahkaam
+                    </td>
+
+                    <td
+                      style="
+                    padding: 14px 16px;
+                    text-align: right;
+                    border-bottom: 1px solid #e5e7eb;
+                    font-size: 14px;
+                    font-weight: 600;
+                  "
+                    >
+                      ${ahkaamMissed}
+                    </td>
+                  </tr>
 
                   <tr>
                     <td
@@ -725,22 +752,23 @@ export const handleEvaluateClassRecording = catchAsync(
                       Hifz Grade
                     </td>
 
-                    <td
-                      style="
-                    padding: 14px 16px;
-                    text-align: right;
-                    font-size: 18px;
-                    font-weight: 700;
-                    color: #166534;
-                  "
-                    >
-                      ${hifzGrade}
-                    </td>
+                   <td
+  style="
+    padding: 14px 16px;
+    text-align: right;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 18px;
+    font-weight: 700;
+    color: #166534;
+  "
+>
+  ${hifzGrade}
+</td>
                   </tr>
 
                   <tr>
                     <td
-                      style="
+                      style=" 
                     padding: 14px 16px;
                     background-color: #f9fafb;
                     font-size: 13px;

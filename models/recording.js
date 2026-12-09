@@ -26,6 +26,7 @@ const schema = new mongoose.Schema(
       uppercase:true,
     },
     remarks: String,
+    ahkaamMissed:String,
     totalTalqeen:Number,
     hifzGrade:String,
     makharijGrade:String,
