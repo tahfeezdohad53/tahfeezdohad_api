@@ -144,13 +144,52 @@ io.on("connection", async (socket) => {
   socket.on('get-sessions',() => {
     socket.emit('ongoing-sessions',{sessions:[...ongoingSessions]});
   })
+  socket.on('delete-session',({id}) => {
+    ongoingSessions.delete(id);
+    io.emit("ongoing-sessions",{sessions:[...ongoingSessions]});
+  })
 
-  socket.on('join-call',({user_1,user_2,offer_1,offer_2,from}) => {
+  socket.on('join-call',({user_1,user_2,offer_1,offer_2,from,callId}) => {
+    if(!ongoingSessions.has(callId)) return socket.emit('admin-line-busy');
+    if(ongoingSessions.has(callId)){
+      const session = ongoingSessions.get(callId);
+      if (session?.isAdminJoined) {
+        return socket.emit("admin-line-busy");
+      }
+      session.isAdminJoined = true;
+      session.adminId = from;
+
+      ongoingSessions.set(callId, session);
+    }
     if(user.has(user_1) && user.has(user_2)){
       socket.to(user.get(user_1).socketId).emit('join-call',{offer:offer_1,from,userNo:1});
       socket.to(user.get(user_2).socketId).emit('join-call',{offer:offer_2,from,userNo:2});
     }
+  }) 
+  socket.on("remove-admin-from-session", ({ callId }) => {
+    console.log('remove admin');
+    if (ongoingSessions.has(callId)) {
+      const session = ongoingSessions.get(callId);
+
+      session.isAdminJoined = false;
+      ongoingSessions.set(callId, session);
+    }
+  });
+  socket.on('admin-leave-call',({user_1,user_2,callId,from}) => {
+    if(ongoingSessions.get(callId).adminId !== from) return;
+    if(user.has(user_1) && user.has(user_2)){
+      socket.to(user.get(user_1).socketId).emit('admin-leave-call');
+      socket.to(user.get(user_2).socketId).emit('admin-leave-call');
+    }
+     if(ongoingSessions.has(callId)){
+      const session = ongoingSessions.get(callId);
+
+      session.isAdminJoined = false;
+      session.adminId = null;
+      ongoingSessions.set(callId, session);
+     }
   })
+  
   socket.on('join-call-answer',({to,userNo,answer}) => {
     if(user.has(to)){
       socket.to(user.get(to).socketId).emit('join-call-answer',{answer,userNo});
@@ -207,7 +246,8 @@ io.on("connection", async (socket) => {
         else studentName = user1.name;
         if(user2.role === 'teacher' || user2.role === 'admin') teacherName = user2.name;
         else studentName = user2.name;
-        ongoingSessions.set(callId,{studentName,teacherName,userId_1:from,userId_2:to});
+        ongoingSessions.set(callId,{studentName,teacherName,userId_1:from,userId_2:to,startedAt:new Date()});
+        socket.broadcast.emit('update-session');
     }
   });
   socket.on("ice-candidate", ({ to, candidate }) => {
@@ -219,7 +259,12 @@ io.on("connection", async (socket) => {
     if (user.has(to)) {
       socket.to(user.get(to).socketId).emit("end-call");
     }
-    if(ongoingSessions.has(callId)) ongoingSessions.delete(callId);
+    console.log(callId)
+    if(ongoingSessions.has(callId)){
+      ongoingSessions.delete(callId);
+      socket.broadcast.emit("update-session");
+    }
+
   });
   socket.on("broadcast", ({ message }) => {
     io.emit("broadcast", { message });
