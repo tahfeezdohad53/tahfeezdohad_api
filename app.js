@@ -37,6 +37,7 @@ import { formatName } from "./controller/leave.js";
 import { format } from "date-fns";
 import { contactInfo } from "./utils/info.js";
 import { getTerm } from "./helpers/getTerm.js";
+import { randomUUID } from "crypto";
 configDotenv();
 const app = express();
 const server = http.createServer(app);
@@ -98,7 +99,10 @@ app.use(
 );
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
 const user = new Map();
+
+const ongoingSessions = new Map();
 io.use((socket, next) => {
   try {
     const cookies = socket.handshake.headers.cookie;
@@ -128,7 +132,8 @@ io.on("connection", async (socket) => {
     status: "online",
   });
   user.set(socket.user._id, {
-    // role: currentUser.role,
+    name: currentUser.name,
+    role:currentUser.role,
     socketId: socket.id,
   });
   socket.broadcast.emit("online-broadcast", {
@@ -136,6 +141,27 @@ io.on("connection", async (socket) => {
     role: currentUser.role,
   });
 
+  socket.on('get-sessions',() => {
+    socket.emit('ongoing-sessions',{sessions:[...ongoingSessions]});
+  })
+
+  socket.on('join-call',({user_1,user_2,offer_1,offer_2,from}) => {
+    if(user.has(user_1) && user.has(user_2)){
+      socket.to(user.get(user_1).socketId).emit('join-call',{offer:offer_1,from,userNo:1});
+      socket.to(user.get(user_2).socketId).emit('join-call',{offer:offer_2,from,userNo:2});
+    }
+  })
+  socket.on('join-call-answer',({to,userNo,answer}) => {
+    if(user.has(to)){
+      socket.to(user.get(to).socketId).emit('join-call-answer',{answer,userNo});
+    }
+  })
+  socket.on('join-call-ice-candidate',({to,from,candidate,userNo}) => {
+    console.log(to);
+    if(user.has(to)){
+      socket.to(user.get(to).socketId).emit('join-call-ice-candidate',{to,candidate,userNo});
+    }
+  })
   socket.on("incoming-call", ({ to, from, offer }) => {
     if (user.has(to)) {
       socket
@@ -172,6 +198,17 @@ io.on("connection", async (socket) => {
       socket
         .to(user.get(to).socketId)
         .emit("call-accepted", { answerer: from, answer });
+        let studentName;
+        let teacherName;
+        const user1 = user.get(to);
+        const user2 = user.get(from);
+
+        if(user1.role === 'teacher' || user1.role === 'admin') teacherName = user1.name;
+        else studentName = user1.name;
+        if(user2.role === 'teacher' || user2.role === 'admin') teacherName = user2.name;
+        else studentName = user2.name;
+        
+        ongoingSessions.set(randomUUID(),{studentName,teacherName,userId_1:from,userId_2:to});
     }
   });
   socket.on("ice-candidate", ({ to, candidate }) => {
