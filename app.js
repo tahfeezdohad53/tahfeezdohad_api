@@ -193,11 +193,11 @@ io.on("connection", async (socket) => {
     }
   });
 
-  socket.on("call-accepted", ({ to, from, answer }) => {
+  socket.on("call-accepted", ({ to, from, answer, callId }) => {
     if (user.has(to)) {
       socket
         .to(user.get(to).socketId)
-        .emit("call-accepted", { answerer: from, answer });
+        .emit("call-accepted", { answerer: from, answer,callId });
         let studentName;
         let teacherName;
         const user1 = user.get(to);
@@ -207,8 +207,7 @@ io.on("connection", async (socket) => {
         else studentName = user1.name;
         if(user2.role === 'teacher' || user2.role === 'admin') teacherName = user2.name;
         else studentName = user2.name;
-        
-        ongoingSessions.set(randomUUID(),{studentName,teacherName,userId_1:from,userId_2:to});
+        ongoingSessions.set(callId,{studentName,teacherName,userId_1:from,userId_2:to});
     }
   });
   socket.on("ice-candidate", ({ to, candidate }) => {
@@ -216,10 +215,11 @@ io.on("connection", async (socket) => {
       socket.to(user.get(to).socketId).emit("ice-candidate", { candidate });
     }
   });
-  socket.on("end-call", ({ to }) => {
+  socket.on("end-call", ({ to,callId }) => {
     if (user.has(to)) {
       socket.to(user.get(to).socketId).emit("end-call");
     }
+    if(ongoingSessions.has(callId)) ongoingSessions.delete(callId);
   });
   socket.on("broadcast", ({ message }) => {
     io.emit("broadcast", { message });
